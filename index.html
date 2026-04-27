@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天中午吃什么？午餐搭配神器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'ZCOOL KuaiLe', system-ui, sans-serif;
+            background: #FFF8E7;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            user-select: none;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(circle, #f0d9a0 1px, transparent 1px);
+            background-size: 32px 32px;
+            opacity: 0.25;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== Floating Background ===== */
+        .bg-foods {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .bg-food {
+            position: absolute;
+            opacity: 0;
+            animation: floatFood linear infinite;
+        }
+        @keyframes floatFood {
+            0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            6%   { opacity: 0.13; }
+            94%  { opacity: 0.13; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* ===== Container ===== */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 48px 20px 70px;
+            text-align: center;
+        }
+
+        /* ===== Header ===== */
+        .title {
+            font-size: 2.8rem;
+            color: #D84315;
+            animation: bounceTitle 0.8s cubic-bezier(.36,.07,.19,.97);
+            text-shadow: 3px 3px 0 rgba(0,0,0,.07);
+            letter-spacing: 2px;
+            line-height: 1.3;
+        }
+        .subtitle {
+            font-size: 1.1rem;
+            color: #A1887F;
+            margin-top: 6px;
+            animation: fadeIn 1s ease .3s both;
+        }
+        @keyframes bounceTitle {
+            0%   { transform: scale(0) rotate(-8deg); opacity: 0; }
+            50%  { transform: scale(1.08) rotate(2deg); }
+            75%  { transform: scale(.96) rotate(-1deg); }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Meal Badge ===== */
+        .meal-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #FF7043, #FF5722);
+            color: #fff;
+            padding: 10px 30px;
+            border-radius: 25px;
+            font-size: 1.15rem;
+            margin: 22px 0 32px;
+            box-shadow: 0 4px 18px rgba(255,87,34,.3);
+            animation: fadeIn .8s ease .5s both;
+            transition: transform .3s;
+        }
+        .meal-badge.bump { animation: badgeBump .45s ease; }
+        @keyframes badgeBump {
+            0%  { transform: scale(1); }
+            35% { transform: scale(1.18); }
+            65% { transform: scale(.94); }
+            100%{ transform: scale(1); }
+        }
+
+        /* ===== Cards ===== */
+        .cards {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin-bottom: 38px;
+            flex-wrap: wrap;
+        }
+        .card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 30px 16px 22px;
+            width: 228px;
+            min-height: 210px;
+            box-shadow: 0 8px 28px rgba(0,0,0,.06);
+            position: relative;
+            overflow: hidden;
+            border-bottom: 5px solid transparent;
+            transition: transform .3s ease, box-shadow .3s ease;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+        }
+        .card.meat::before  { background: linear-gradient(90deg,#FF5252,#FF1744); }
+        .card.veg::before   { background: linear-gradient(90deg,#66BB6A,#43A047); }
+        .card.placeholder::before { background: linear-gradient(90deg,#E0E0E0,#BDBDBD); }
+        .card.meat       { border-bottom-color: #FF5252; }
+        .card.veg        { border-bottom-color: #66BB6A; }
+        .card.placeholder{ border-bottom-color: #E0E0E0; }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 36px rgba(0,0,0,.1);
+        }
+
+        .card .tag {
+            position: absolute;
+            top: 13px; left: 13px;
+            padding: 3px 14px;
+            border-radius: 10px;
+            font-size: .82rem;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        .card.meat .tag       { background: #FF5252; }
+        .card.veg .tag        { background: #66BB6A; }
+        .card.placeholder .tag{ background: #BDBDBD; }
+
+        .card .emoji {
+            font-size: 3.6rem;
+            display: block;
+            margin: 14px 0 10px;
+            transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+            line-height: 1.2;
+        }
+        .card:hover .emoji { transform: scale(1.18) rotate(8deg); }
+
+        .card .dish-name {
+            font-size: 1.35rem;
+            color: #333;
+            min-height: 1.4em;
+        }
+        .card .dish-hint {
+            font-size: .88rem;
+            color: #C8C0B8;
+            margin-top: 4px;
+        }
+
+        /* Placeholder idle float */
+        .card.placeholder { animation: placeholderFloat 2.5s ease-in-out infinite; }
+        .card:nth-child(2).placeholder { animation-delay: .3s; }
+        .card:nth-child(3).placeholder { animation-delay: .6s; }
+        @keyframes placeholderFloat {
+            0%,100% { transform: translateY(0); }
+            50%     { transform: translateY(-8px); }
+        }
+
+        /* Rolling */
+        .card.rolling {
+            animation: cardShake .08s linear infinite !important;
+        }
+        .card.rolling .emoji {
+            animation: emojiSpin .12s ease infinite;
+        }
+        @keyframes cardShake {
+            0%,100% { transform: translateX(0); }
+            25%     { transform: translateX(-3px) rotate(-1deg); }
+            75%     { transform: translateX(3px) rotate(1deg); }
+        }
+        @keyframes emojiSpin {
+            0%   { transform: scale(1) rotate(0); }
+            50%  { transform: scale(.65) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+
+        /* Landed */
+        .card.landed {
+            animation: cardLand .55s cubic-bezier(.175,.885,.32,1.275) !important;
+        }
+        @keyframes cardLand {
+            0%   { transform: scale(.55) translateY(25px); opacity: .4; }
+            55%  { transform: scale(1.1) translateY(-6px); }
+            75%  { transform: scale(.96); }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        /* ===== Generate Button ===== */
+        .gen-btn {
+            background: linear-gradient(135deg, #FF7043, #FF5722, #F4511E);
+            border: none;
+            color: #fff;
+            font-family: 'ZCOOL KuaiLe', system-ui, sans-serif;
+            font-size: 1.5rem;
+            padding: 18px 54px;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 6px 26px rgba(255,87,34,.38), inset 0 1px 0 rgba(255,255,255,.2);
+            transition: all .3s cubic-bezier(.175,.885,.32,1.275);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 2px;
+        }
+        .gen-btn:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 12px 38px rgba(255,87,34,.48), inset 0 1px 0 rgba(255,255,255,.2);
+        }
+        .gen-btn:active {
+            transform: translateY(1px) scale(.97);
+            box-shadow: 0 4px 14px rgba(255,87,34,.3);
+        }
+        .gen-btn:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        .gen-btn .shine {
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+            animation: btnShine 3s ease-in-out infinite;
+        }
+        @keyframes btnShine {
+            0%,100% { left: -100%; }
+            50%     { left: 100%; }
+        }
+
+        .tip {
+            margin-top: 14px;
+            font-size: .9rem;
+            color: #BCAAA4;
+            animation: fadeIn 1s ease .8s both;
+        }
+
+        /* ===== History ===== */
+        .history {
+            margin-top: 52px;
+            max-width: 620px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .history-title {
+            font-size: 1.15rem;
+            color: #8D6E63;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .history-title::before,
+        .history-title::after {
+            content: '';
+            width: 42px;
+            height: 2px;
+            background: #D7CCC8;
+            border-radius: 1px;
+        }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .history-item {
+            background: rgba(255,255,255,.82);
+            padding: 13px 18px;
+            border-radius: 16px;
+            font-size: .95rem;
+            color: #6D4C41;
+            box-shadow: 0 2px 10px rgba(0,0,0,.04);
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .history-item.new { animation: slideIn .4s ease; }
+        .history-item .type-tag {
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-size: .78rem;
+            color: #fff;
+            background: #FF7043;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Confetti ===== */
+        .confetti-box {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+            overflow: hidden;
+        }
+        .confetti-piece {
+            position: absolute;
+            border-radius: 3px;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            0%   { transform: translateY(-12px) rotate(0) scale(1); opacity: 1; }
+            85%  { opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg) scale(.5); opacity: 0; }
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 760px) {
+            .cards { flex-direction: column; align-items: center; }
+            .card  { width: 100%; max-width: 300px; }
+            .title { font-size: 2rem; }
+            .gen-btn { font-size: 1.25rem; padding: 15px 40px; }
+        }
+        @media (max-width: 400px) {
+            .container { padding: 30px 14px 50px; }
+            .title { font-size: 1.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-foods" id="bgFoods"></div>
+<div class="confetti-box" id="confettiBox"></div>
+
+<div class="container">
+    <h1 class="title">🍚 今天中午吃什么？</h1>
+    <p class="subtitle">午餐搭配神器 · 中国家常菜版</p>
+
+    <div class="meal-badge" id="mealBadge">一荤两素 / 两荤一素</div>
+
+    <div class="cards" id="cardsWrap">
+        <div class="card placeholder" id="card0">
+            <span class="tag">荤</span>
+            <span class="emoji">🍽️</span>
+            <div class="dish-name">？</div>
+            <div class="dish-hint">点击下方按钮</div>
+        </div>
+        <div class="card placeholder" id="card1">
+            <span class="tag">素</span>
+            <span class="emoji">🍽️</span>
+            <div class="dish-name">？</div>
+            <div class="dish-hint">开始搭配</div>
+        </div>
+        <div class="card placeholder" id="card2">
+            <span class="tag">素</span>
+            <span class="emoji">🍽️</span>
+            <div class="dish-name">？</div>
+            <div class="dish-hint">开始搭配</div>
+        </div>
+    </div>
+
+    <button class="gen-btn" id="genBtn">
+        <span class="shine"></span>
+        🎲 随机来一套！
+    </button>
+    <p class="tip">每次点击，为你搭配一份美味午餐</p>
+
+    <div class="history" id="historySection" style="display:none">
+        <div class="history-title">最近搭配</div>
+        <div class="history-list" id="historyList"></div>
+    </div>
+</div>
+
+<script>
+/* ========== DISH DATA ========== */
+const meatDishes = [
+    { name:'红烧肉',     emoji:'🥩' },
+    { name:'宫保鸡丁',   emoji:'🍗' },
+    { name:'鱼香肉丝',   emoji:'🥩' },
+    { name:'糖醋排骨',   emoji:'🍖' },
+    { name:'水煮鱼',     emoji:'🐟' },
+    { name:'回锅肉',     emoji:'🥩' },
+    { name:'红烧鱼',     emoji:'🐟' },
+    { name:'可乐鸡翅',   emoji:'🍗' },
+    { name:'青椒肉丝',   emoji:'🥩' },
+    { name:'蒜苔炒肉',   emoji:'🥩' },
+    { name:'红烧鸡腿',   emoji:'🍗' },
+    { name:'酸菜鱼',     emoji:'🐟' },
+    { name:'辣子鸡',     emoji:'🍗' },
+    { name:'小炒牛肉',   emoji:'🥩' },
+    { name:'糖醋里脊',   emoji:'🍖' },
+    { name:'啤酒鸭',     emoji:'🦆' },
+    { name:'梅菜扣肉',   emoji:'🥩' },
+    { name:'粉蒸肉',     emoji:'🥩' },
+    { name:'京酱肉丝',   emoji:'🥩' },
+    { name:'酱爆鸡丁',   emoji:'🍗' },
+    { name:'黑椒牛柳',   emoji:'🥩' },
+    { name:'剁椒鱼头',   emoji:'🐟' },
+    { name:'排骨炖土豆', emoji:'🍖' },
+    { name:'土豆烧牛肉', emoji:'🥩' },
+    { name:'蚝油牛肉',   emoji:'🥩' },
+    { name:'口水鸡',     emoji:'🍗' },
+    { name:'白切鸡',     emoji:'🍗' },
+    { name:'香辣虾',     emoji:'🦐' },
+    { name:'油焖大虾',   emoji:'🦐' },
+    { name:'番茄牛腩',   emoji:'🥩' },
+    { name:'毛血旺',     emoji:'🌶️' },
+    { name:'小鸡炖蘑菇', emoji:'🍗' },
+    { name:'红烧排骨',   emoji:'🍖' },
+    { name:'糖醋鱼',     emoji:'🐟' },
+    { name:'葱爆羊肉',   emoji:'🍖' },
+    { name:'肉末茄子',   emoji:'🥩' },
+    { name:'红烧鸡翅',   emoji:'🍗' },
+    { name:'清蒸鱼',     emoji:'🐟' },
+    { name:'水煮肉片',   emoji:'🥩' },
+    { name:'干锅花菜',   emoji:'🥩' },
+    { name:'酸汤肥牛',   emoji:'🥩' },
+    { name:'辣椒炒肉',   emoji:'🥩' },
+    { name:'孜然羊肉',   emoji:'🍖' },
+    { name:'蚂蚁上树',   emoji:'🥩' },
+    { name:'麻婆豆腐',   emoji:'🌶️' },
+    { name:'鸡公煲',     emoji:'🍗' },
+    { name:'啤酒鱼',     emoji:'🐟' },
+    { name:'农家小炒肉', emoji:'🥩' },
+    { name:'板栗烧鸡',   emoji:'🍗' },
+    { name:'红烧狮子头', emoji:'🍖' },
+];
+
+const vegDishes = [
+    { name:'清炒时蔬',       emoji:'🥬' },
+    { name:'蒜蓉西兰花',     emoji:'🥦' },
+    { name:'干煸四季豆',     emoji:'🫛' },
+    { name:'醋溜白菜',       emoji:'🥬' },
+    { name:'蒜蓉菠菜',       emoji:'🥬' },
+    { name:'酸辣土豆丝',     emoji:'🥔' },
+    { name:'红烧茄子',       emoji:'🍆' },
+    { name:'地三鲜',         emoji:'🥬' },
+    { name:'虎皮青椒',       emoji:'🫑' },
+    { name:'家常豆腐',       emoji:'🧈' },
+    { name:'炝炒圆白菜',     emoji:'🥬' },
+    { name:'香菇油菜',       emoji:'🍄' },
+    { name:'清炒山药',       emoji:'🥔' },
+    { name:'凉拌黄瓜',       emoji:'🥒' },
+    { name:'西芹百合',       emoji:'🥬' },
+    { name:'蚝油生菜',       emoji:'🥬' },
+    { name:'素炒豆芽',       emoji:'🌱' },
+    { name:'手撕包菜',       emoji:'🥬' },
+    { name:'凉拌木耳',       emoji:'🍄' },
+    { name:'蒜蓉秋葵',       emoji:'🥬' },
+    { name:'白灼菜心',       emoji:'🥬' },
+    { name:'荷塘小炒',       emoji:'🥗' },
+    { name:'炝炒莴笋',       emoji:'🥬' },
+    { name:'松仁玉米',       emoji:'🌽' },
+    { name:'拍黄瓜',         emoji:'🥒' },
+    { name:'韭菜炒鸡蛋',     emoji:'🥚' },
+    { name:'素炒三丝',       emoji:'🥗' },
+    { name:'凉拌海带丝',     emoji:'🥬' },
+    { name:'蒜蓉粉丝娃娃菜', emoji:'🥬' },
+    { name:'番茄炒蛋',       emoji:'🍅' },
+    { name:'醋溜土豆丝',     emoji:'🥔' },
+    { name:'蚝油豆腐',       emoji:'🧈' },
+    { name:'清炒丝瓜',       emoji:'🥬' },
+    { name:'干锅土豆片',     emoji:'🥔' },
+    { name:'凉拌豆腐丝',     emoji:'🧈' },
+    { name:'上汤娃娃菜',     emoji:'🥬' },
+    { name:'尖椒干豆腐',     emoji:'🧈' },
+    { name:'蒜蓉茼蒿',       emoji:'🥬' },
+    { name:'椒盐玉米',       emoji:'🌽' },
+    { name:'凉拌腐竹',       emoji:'🥗' },
+];
+
+/* ========== STATE ========== */
+let isRolling = false;
+const history = [];
+const MAX_HISTORY = 5;
+
+/* ========== DOM ========== */
+const cardEls   = [document.getElementById('card0'), document.getElementById('card1'), document.getElementById('card2')];
+const mealBadge = document.getElementById('mealBadge');
+const genBtn    = document.getElementById('genBtn');
+const histSec   = document.getElementById('historySection');
+const histList  = document.getElementById('historyList');
+
+/* ========== HELPERS ========== */
+function pickRandom(arr, exclude) {
+    exclude = exclude || [];
+    const pool = arr.filter(function(d){ return exclude.indexOf(d.name) === -1; });
+    return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+}
+
+/* ========== FLOATING BG ========== */
+(function initBgFoods(){
+    var foods = ['🍚','🍜','🥟','🍖','🍗','🥬','🥦','🍳','🐟','🦐','🥕','🌽','🍆','🌶️','🍅','🥩','🍲','🍙','🥗','🧆'];
+    var box = document.getElementById('bgFoods');
+    for (var i = 0; i < 22; i++) {
+        var el = document.createElement('div');
+        el.className = 'bg-food';
+        el.textContent = foods[Math.floor(Math.random() * foods.length)];
+        el.style.left = (Math.random() * 100) + '%';
+        el.style.fontSize = (1.1 + Math.random() * 1.6) + 'rem';
+        el.style.animationDuration = (16 + Math.random() * 22) + 's';
+        el.style.animationDelay = (Math.random() * 22) + 's';
+        box.appendChild(el);
+    }
+})();
+
+/* ========== CONFETTI ========== */
+function fireConfetti() {
+    var box = document.getElementById('confettiBox');
+    var colors = ['#FF5252','#FF7043','#FFB300','#66BB6A','#42A5F5','#AB47BC','#FF4081','#FFD54F'];
+    for (var i = 0; i < 50; i++) {
+        var p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = (Math.random() * 100) + '%';
+        p.style.top = '-10px';
+        p.style.background = colors[Math.floor(Math.random() * colors.length)];
+        p.style.width  = (6 + Math.random() * 8) + 'px';
+        p.style.height = (6 + Math.random() * 10) + 'px';
+        p.style.animationDuration = (1.6 + Math.random() * 2) + 's';
+        p.style.animationDelay = (Math.random() * 0.6) + 's';
+        box.appendChild(p);
+    }
+    setTimeout(function(){ box.innerHTML = ''; }, 4500);
+}
+
+/* ========== GENERATE ========== */
+genBtn.addEventListener('click', function(){
+    if (isRolling) return;
+    isRolling = true;
+    genBtn.disabled = true;
+
+    /* Determine meal type */
+    var isOneMeat = Math.random() > 0.5;
+    var typeStr   = isOneMeat ? '一荤两素' : '两荤一素';
+    var meatCount = isOneMeat ? 1 : 2;
+    var vegCount  = isOneMeat ? 2 : 1;
+
+    /* Pick dishes */
+    var selected = [];
+    var used = [];
+
+    for (var m = 0; m < meatCount; m++) {
+        var md = pickRandom(meatDishes, used);
+        selected.push({ name: md.name, emoji: md.emoji, type: 'meat' });
+        used.push(md.name);
+    }
+    for (var v = 0; v < vegCount; v++) {
+        var vd = pickRandom(vegDishes, used);
+        selected.push({ name: vd.name, emoji: vd.emoji, type: 'veg' });
+        used.push(vd.name);
+    }
+
+    selected = shuffleArray(selected);
+
+    /* Update badge */
+    mealBadge.textContent = typeStr;
+    mealBadge.classList.remove('bump');
+    void mealBadge.offsetWidth;
+    mealBadge.classList.add('bump');
+
+    /* Roll cards */
+    var CYCLES   = 14;
+    var INTERVAL = 65;
+    var STAGGER  = 180;
+
+    cardEls.forEach(function(card, i){
+        var dish  = selected[i];
+        var pool  = dish.type === 'meat' ? meatDishes : vegDishes;
+        var delay = i * STAGGER;
+
+        card.className = 'card ' + dish.type + ' rolling';
+
+        setTimeout(function(){
+            var count = 0;
+            var iv = setInterval(function(){
+                var r = pool[Math.floor(Math.random() * pool.length)];
+                card.querySelector('.emoji').textContent     = r.emoji;
+                card.querySelector('.dish-name').textContent = r.name;
+                card.querySelector('.dish-hint').textContent = '';
+                count++;
+                if (count >= CYCLES) {
+                    clearInterval(iv);
+                    card.className = 'card ' + dish.type + ' landed';
+                    card.querySelector('.emoji').textContent     = dish.emoji;
+                    card.querySelector('.dish-name').textContent = dish.name;
+                    card.querySelector('.tag').textContent       = dish.type === 'meat' ? '荤' : '素';
+                    setTimeout(function(){ card.className = 'card ' + dish.type; }, 600);
+                }
+            }, INTERVAL);
+        }, delay);
+    });
+
+    /* Finish */
+    var totalTime = (cardEls.length - 1) * STAGGER + CYCLES * INTERVAL + 350;
+    setTimeout(function(){
+        isRolling = false;
+        genBtn.disabled = false;
+        fireConfetti();
+        addHistory(selected, typeStr);
+    }, totalTime);
+});
+
+/* ========== HISTORY ========== */
+function addHistory(dishes, typeStr) {
+    history.unshift({ dishes: dishes, type: typeStr });
+    if (history.length > MAX_HISTORY) history.pop();
+
+    histSec.style.display = 'block';
+    histList.innerHTML = '';
+
+    history.forEach(function(item, idx){
+        var div = document.createElement('div');
+        div.className = 'history-item' + (idx === 0 ? ' new' : '');
+        var names = item.dishes.map(function(d){ return d.emoji + ' ' + d.name; }).join('  +  ');
+        div.innerHTML = '<span class="type-tag">' + item.type + '</span><span>' + names + '</span>';
+        histList.appendChild(div);
+    });
+}
+</script>
+</body>
+</html>
